@@ -15,7 +15,13 @@ from .proxy import *
 from .runtime import *
 
 __all__ = (
-    header.__all__
+    [
+        "Method", "Version", "StatusCode", "SocketAddr", "Multipart", "Part",
+        "Message", "Streamer", "Response", "WebSocket", "ClientConfig",
+        "Request", "WebSocketRequest", "Client", "delete", "get", "head",
+        "options", "patch", "post", "put", "request", "trace", "websocket",
+    ]
+    + header.__all__
     + cookie.__all__
     + emulation.__all__
     + exceptions.__all__
