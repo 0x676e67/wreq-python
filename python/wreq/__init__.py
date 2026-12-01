@@ -13,6 +13,7 @@ from .dns import *
 from .redirect import *
 from .proxy import *
 from .runtime import *
+from .lines import iter_lines
 
 __all__ = (
     [
@@ -32,4 +33,5 @@ __all__ = (
     + redirect.__all__
     + proxy.__all__
     + runtime.__all__
+    + ["iter_lines"]
 )  # type: ignore
