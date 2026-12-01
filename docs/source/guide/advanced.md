@@ -1,5 +1,27 @@
 # Advanced features
 
+## Retry safe requests
+
+`request_with_retries` retries GET, HEAD, OPTIONS and TRACE on connection
+failures, timeouts, or status 429, 502, 503 and 504. It honors `Retry-After`
+and caps each delay at 30 seconds. The returned response belongs to the caller.
+Request and response callbacks may be synchronous or asynchronous.
+
+```python
+from wreq import Client, Method, request_with_retries
+
+async with Client() as client:
+    async with await request_with_retries(
+        client, Method.GET, "https://example.com/api",
+        on_response=lambda response, attempt: print(attempt, response.status),
+    ) as response:
+        print(await response.text())
+```
+
+To retry HTTP status responses, construct the client with
+`raise_for_status=False`. Avoid retrying requests with streaming bodies: those
+bodies may not be replayable.
+
 Use streaming uploads for data produced incrementally, and multipart forms for
 named fields and files. Response streaming is covered in [basic usage](basic.md).
 

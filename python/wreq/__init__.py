@@ -14,6 +14,7 @@ from .redirect import *
 from .proxy import *
 from .runtime import *
 from .lines import iter_lines
+from .retry import request_with_retries
 
 __all__ = (
     [
@@ -33,4 +34,5 @@ __all__ = (
     + proxy.__all__
     + runtime.__all__
     + ["iter_lines"]
+    + ["request_with_retries"]
 )  # type: ignore

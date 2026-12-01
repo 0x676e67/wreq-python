@@ -1,0 +1,92 @@
+from types import SimpleNamespace
+
+import pytest
+
+from wreq import Method, request_with_retries
+from wreq.header import HeaderMap
+from cancellation_test import local_server
+
+
+class FakeResponse:
+    def __init__(self, status, headers=None):
+        self.status = SimpleNamespace(as_int=lambda: status)
+        self.headers = HeaderMap(headers or {})
+        self.closed = False
+
+    async def close(self):
+        self.closed = True
+
+
+class FakeClient:
+    def __init__(self, responses):
+        self.responses = iter(responses)
+        self.calls = 0
+
+    async def request(self, method, url, **kwargs):
+        self.calls += 1
+        return next(self.responses)
+
+
+@pytest.mark.asyncio
+async def test_retries_status_and_calls_hooks():
+    first = FakeResponse(503, {"Retry-After": "0"})
+    second = FakeResponse(200)
+    client = FakeClient([first, second])
+    events = []
+
+    async def on_request(method, url, attempt):
+        events.append(("request", attempt))
+
+    def on_response(response, attempt):
+        events.append(("response", attempt))
+
+    result = await request_with_retries(
+        client, Method.GET, "https://example.test", on_request=on_request,
+        on_response=on_response,
+    )
+    assert result is second
+    assert first.closed and not second.closed
+    assert events == [
+        ("request", 1), ("response", 1), ("request", 2), ("response", 2)
+    ]
+
+
+@pytest.mark.asyncio
+async def test_post_is_not_retried():
+    client = FakeClient([FakeResponse(503)])
+    result = await request_with_retries(client, Method.POST, "https://example.test")
+    assert result.status.as_int() == 503
+    assert client.calls == 1
+
+
+@pytest.mark.asyncio
+async def test_hook_failure_closes_response():
+    response = FakeResponse(200)
+
+    def fail(response, attempt):
+        raise RuntimeError("hook failed")
+
+    with pytest.raises(RuntimeError, match="hook failed"):
+        await request_with_retries(
+            FakeClient([response]), Method.GET, "https://example.test", on_response=fail
+        )
+    assert response.closed
+
+
+@pytest.mark.asyncio
+async def test_retries_real_http_response():
+    import asyncio
+    import wreq
+
+    async with local_server() as (url, connections), wreq.Client(proxies=[]) as client:
+        task = asyncio.create_task(
+            request_with_retries(client, Method.GET, url, max_delay=0)
+        )
+        for status in (503, 200):
+            _, writer = await asyncio.wait_for(connections.get(), 5)
+            writer.write(
+                f"HTTP/1.1 {status} Test\r\nContent-Length: 0\r\n\r\n".encode()
+            )
+            await writer.drain()
+        async with await asyncio.wait_for(task, 5) as response:
+            assert response.status.as_int() == 200
