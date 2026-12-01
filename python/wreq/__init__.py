@@ -18,8 +18,7 @@ from .lines import iter_lines
 __all__ = (
     [
         "Method", "Version", "StatusCode", "SocketAddr", "Multipart", "Part",
-        "Message", "Streamer", "Response", "WebSocket", "ClientConfig",
-        "Request", "WebSocketRequest", "Client", "delete", "get", "head",
+        "Message", "Streamer", "Response", "WebSocket", "Client", "delete", "get", "head",
         "options", "patch", "post", "put", "request", "trace", "websocket",
     ]
     + header.__all__

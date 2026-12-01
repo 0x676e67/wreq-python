@@ -83,8 +83,13 @@ async def test_getters():
 @pytest.mark.asyncio
 @pytest.mark.parametrize("code", [404, 500])
 async def test_error_status(code):
-    async with client.get(f"http://localhost:8080/status/{code}") as resp:
-        assert resp.status.is_error()
+    async with local_server() as (url, connections), wreq.Client(proxies=[]) as client:
+        task = asyncio.create_task(client.get(url))
+        _, writer = await asyncio.wait_for(connections.get(), 5)
+        writer.write(f"HTTP/1.1 {code} Error\r\nContent-Length: 0\r\n\r\n".encode())
+        await writer.drain()
+        async with await task as resp:
+            assert resp.status.is_error()
         assert resp.version == Version.HTTP_11
 
 
