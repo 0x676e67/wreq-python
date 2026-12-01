@@ -1,7 +1,6 @@
 import pytest
 
 from wreq import iter_lines
-from wreq.header import HeaderMap
 
 
 class FakeStream:
@@ -29,7 +28,7 @@ class FakeResponse:
 
 @pytest.mark.asyncio
 async def test_iter_lines_across_frames_and_trailers():
-    frames = [memoryview(b"one\r"), memoryview(b"\ntwo\nthree"), HeaderMap()]
+    frames = [memoryview(b"one\r"), memoryview(b"\ntwo\nthree"), object()]
     assert [line async for line in iter_lines(FakeResponse(frames))] == [
         b"one", b"two", b"three"
     ]
