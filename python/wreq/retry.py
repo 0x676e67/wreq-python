@@ -1,14 +1,19 @@
 """Opt-in retries and request lifecycle callbacks for asynchronous requests."""
 
+from __future__ import annotations
+
 import asyncio
 import inspect
 from collections.abc import Callable, Collection
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
-from typing import Any
+from typing import TYPE_CHECKING, Any, Unpack
 
 from .exceptions import ConnectionError, TimeoutError
 from .wreq import Client, Method, Response
+
+if TYPE_CHECKING:
+    from .wreq import Request
 
 _SAFE_METHODS = (Method.GET, Method.HEAD, Method.OPTIONS, Method.TRACE)
 _RETRY_STATUSES = frozenset({429, 502, 503, 504})
@@ -48,7 +53,7 @@ async def request_with_retries(
     max_delay: float = 30.0,
     on_request: Callable[[Method, str, int], Any] | None = None,
     on_response: Callable[[Response, int], Any] | None = None,
-    **kwargs: Any,
+    **kwargs: Unpack[Request],
 ) -> Response:
     """Send a request with bounded retries and optional lifecycle callbacks.
 
