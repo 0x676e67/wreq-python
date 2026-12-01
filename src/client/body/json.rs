@@ -19,7 +19,8 @@ use serde::{
 pub enum Json {
     Object(IndexMap<JsonString, Json>),
     Boolean(bool),
-    Number(isize),
+    Number(i64),
+    UInt(u64),
     Float(f64),
     String(JsonString),
     Null(Option<isize>),
@@ -54,6 +55,7 @@ impl FromPyObject<'_, '_> for Json {
             return ob
                 .extract()
                 .map(Json::Number)
+                .or_else(|_| ob.extract().map(Json::UInt))
                 .or_else(|_| ob.extract().map(Json::Float));
         }
         if ob.is_instance_of::<PyFloat>() {
@@ -69,11 +71,10 @@ impl FromPyObject<'_, '_> for Json {
             return ob.extract().map(Json::Array);
         }
         ob.extract()
-            .map(Json::Object)
-            .or_else(|_| ob.extract().map(Json::Boolean))
+            .map(Json::Boolean)
             .or_else(|_| ob.extract().map(Json::Number))
+            .or_else(|_| ob.extract().map(Json::UInt))
             .or_else(|_| ob.extract().map(Json::Float))
-            .or_else(|_| ob.extract().map(Json::String))
             .or_else(|_| ob.extract().map(Json::Array))
     }
 }
@@ -135,13 +136,12 @@ impl<'de> Visitor<'de> for JsonVisitor {
         Ok(Json::Boolean(v))
     }
 
-    // Integers outside `isize` become floats, as the untagged variant order did.
     fn visit_i64<E: Error>(self, v: i64) -> Result<Json, E> {
-        Ok(isize::try_from(v).map_or(Json::Float(v as f64), Json::Number))
+        Ok(Json::Number(v))
     }
 
     fn visit_u64<E: Error>(self, v: u64) -> Result<Json, E> {
-        Ok(isize::try_from(v).map_or(Json::Float(v as f64), Json::Number))
+        Ok(i64::try_from(v).map_or(Json::UInt(v), Json::Number))
     }
 
     fn visit_f64<E: Error>(self, v: f64) -> Result<Json, E> {
