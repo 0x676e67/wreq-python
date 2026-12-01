@@ -64,13 +64,16 @@ async def request_with_retries(
         raise ValueError("max_attempts must be at least 1")
     if max_delay < 0:
         raise ValueError("max_delay must not be negative")
+    can_retry = method in retry_methods and not any(
+        name in kwargs for name in ("body", "multipart", "json", "form")
+    )
 
     for attempt in range(1, max_attempts + 1):
         await _call(on_request, method, url, attempt)
         try:
             response = await client.request(method, url, **kwargs)
         except (ConnectionError, TimeoutError):
-            if method not in retry_methods or attempt == max_attempts:
+            if not can_retry or attempt == max_attempts:
                 raise
             delay = min(max_delay, 0.25 * 2 ** min(attempt - 1, 16))
         else:
@@ -80,7 +83,7 @@ async def request_with_retries(
                 await response.close()
                 raise
             if (
-                method not in retry_methods
+                not can_retry
                 or attempt == max_attempts
                 or response.status.as_int() not in retry_statuses
             ):

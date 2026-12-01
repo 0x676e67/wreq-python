@@ -61,6 +61,15 @@ async def test_post_is_not_retried():
 
 
 @pytest.mark.asyncio
+async def test_request_body_is_not_replayed():
+    client = FakeClient([FakeResponse(503)])
+    await request_with_retries(
+        client, Method.GET, "https://example.test", body=b"payload"
+    )
+    assert client.calls == 1
+
+
+@pytest.mark.asyncio
 async def test_hook_failure_closes_response():
     response = FakeResponse(200)
 
