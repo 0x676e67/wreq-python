@@ -25,6 +25,17 @@ bodies may not be replayable.
 Use streaming uploads for data produced incrementally, and multipart forms for
 named fields and files. Response streaming is covered in [basic usage](basic.md).
 
+For newline-delimited responses, `iter_lines` buffers partial lines across
+network frames and yields bytes without line endings:
+
+```python
+from wreq import iter_lines
+
+async with client.get("https://example.com/events") as response:
+    async for line in iter_lines(response):
+        print(line)
+```
+
 ## Streaming request bodies
 
 Pass a synchronous iterator or an async generator to `body`. Each item must

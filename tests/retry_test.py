@@ -4,6 +4,7 @@ import pytest
 
 from wreq import Method, request_with_retries
 from wreq.header import HeaderMap
+from wreq.exceptions import ConnectionError
 from cancellation_test import local_server
 
 
@@ -90,3 +91,28 @@ async def test_retries_real_http_response():
             await writer.drain()
         async with await asyncio.wait_for(task, 5) as response:
             assert response.status.as_int() == 200
+
+
+@pytest.mark.asyncio
+async def test_connection_failure_retries_only_safe_methods():
+    class FailingClient:
+        def __init__(self):
+            self.calls = 0
+
+        async def request(self, method, url, **kwargs):
+            self.calls += 1
+            raise ConnectionError("offline")
+
+    client = FailingClient()
+    with pytest.raises(ConnectionError):
+        await request_with_retries(
+            client, Method.GET, "https://example.test", max_attempts=2, max_delay=0
+        )
+    assert client.calls == 2
+
+    client = FailingClient()
+    with pytest.raises(ConnectionError):
+        await request_with_retries(
+            client, Method.POST, "https://example.test", max_attempts=2, max_delay=0
+        )
+    assert client.calls == 1
