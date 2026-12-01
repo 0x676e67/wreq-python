@@ -110,6 +110,9 @@ impl From<Error> for PyErr {
             Error::Dns(err) => BuilderError::new_err(format!("DNS resolver error: {err:?}")),
             Error::Json(err) => PyRuntimeError::new_err(format!("JSON error: {err:?}")),
             Error::Form(err) => PyRuntimeError::new_err(format!("Form error: {err:?}")),
+            Error::Library(err) if err.is_timeout() => {
+                TimeoutError::new_err(format_library_error(&err, "Timeout error"))
+            }
             Error::Library(err) => wrap_error!(err,
                 is_body => BodyError,
                 is_tls => TlsError,
@@ -119,7 +122,6 @@ impl From<Error> for PyErr {
                 is_connection_reset => ConnectionResetError,
                 is_decode => DecodingError,
                 is_redirect => RedirectError,
-                is_timeout => TimeoutError,
                 is_status => StatusError,
                 is_request => RequestError,
                 is_builder => BuilderError
