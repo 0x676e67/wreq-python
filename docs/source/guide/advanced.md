@@ -19,8 +19,8 @@ async with Client() as client:
 ```
 
 To retry HTTP status responses, construct the client with
-`raise_for_status=False`. Avoid retrying requests with streaming bodies: those
-bodies may not be replayable.
+`raise_for_status=False`. Requests with `body`, `multipart`, `json`, or `form`
+are never retried because their bodies may not be replayable.
 
 Use streaming uploads for data produced incrementally, and multipart forms for
 named fields and files. Response streaming is covered in [basic usage](basic.md).
