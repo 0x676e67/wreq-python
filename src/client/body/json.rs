@@ -19,7 +19,8 @@ use serde::{
 pub enum Json {
     Object(JsonObject),
     Boolean(bool),
-    Number(isize),
+    Number(i64),
+    UInt(u64),
     Float(f64),
     String(JsonString),
     Null(Option<isize>),
@@ -98,6 +99,7 @@ impl FromPyObject<'_, '_> for Json {
             return ob
                 .extract()
                 .map(Json::Number)
+                .or_else(|_| ob.extract().map(Json::UInt))
                 .or_else(|_| ob.extract().map(Json::Float));
         }
         if ob.is_instance_of::<PyFloat>() {
@@ -113,11 +115,10 @@ impl FromPyObject<'_, '_> for Json {
             return ob.extract().map(Json::Array);
         }
         ob.extract()
-            .map(Json::Object)
-            .or_else(|_| ob.extract().map(Json::Boolean))
+            .map(Json::Boolean)
             .or_else(|_| ob.extract().map(Json::Number))
+            .or_else(|_| ob.extract().map(Json::UInt))
             .or_else(|_| ob.extract().map(Json::Float))
-            .or_else(|_| ob.extract().map(Json::String))
             .or_else(|_| ob.extract().map(Json::Array))
     }
 }
@@ -191,13 +192,12 @@ impl<'de> Visitor<'de> for JsonVisitor<'_> {
         Ok(Json::Boolean(v))
     }
 
-    // Integers outside `isize` become floats, as the untagged variant order did.
     fn visit_i64<E: Error>(self, v: i64) -> Result<Json, E> {
-        Ok(isize::try_from(v).map_or(Json::Float(v as f64), Json::Number))
+        Ok(Json::Number(v))
     }
 
     fn visit_u64<E: Error>(self, v: u64) -> Result<Json, E> {
-        Ok(isize::try_from(v).map_or(Json::Float(v as f64), Json::Number))
+        Ok(i64::try_from(v).map_or(Json::UInt(v), Json::Number))
     }
 
     fn visit_f64<E: Error>(self, v: f64) -> Result<Json, E> {
@@ -236,5 +236,27 @@ impl<'de> Visitor<'de> for JsonVisitor<'_> {
             stack.push((key, value));
         }
         Ok(Json::Object(JsonObject(stack.drain(start..).collect())))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn nested_objects_round_trip() {
+        let input = r#"{"a":{"x":1,"y":[{"z":2},{}],"w":{"v":null}},"b":[[{"c":true}]],"u":18446744073709551615,"a":-3.5}"#;
+        let json: Json = serde_json::from_str(input).unwrap();
+        assert_eq!(serde_json::to_string(&json).unwrap(), input);
+    }
+
+    #[test]
+    fn duplicate_keys_keep_first_position_and_last_value() {
+        Python::initialize();
+        Python::attach(|py| {
+            let json: Json = serde_json::from_str(r#"{"a":1,"b":{"c":2,"c":3},"a":4}"#).unwrap();
+            let dict = json.into_pyobject(py).unwrap();
+            assert_eq!(dict.repr().unwrap().to_string(), "{'a': 4, 'b': {'c': 3}}");
+        });
     }
 }
