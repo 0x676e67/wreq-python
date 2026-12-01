@@ -20,6 +20,9 @@ __all__ = [
     "UpgradeError",
     "WebSocketError",
     "TimeoutError",
+    "ConnectTimeoutError",
+    "ResponseTimeoutError",
+    "BodyTimeoutError",
 ]
 
 # ========================================
@@ -204,3 +207,15 @@ class TimeoutError(Exception):
     Timeouts can often be resolved by increasing timeout values
     or retrying the request.
     """
+
+
+class ConnectTimeoutError(TimeoutError):
+    """A connection attempt timed out."""
+
+
+class ResponseTimeoutError(TimeoutError):
+    """The request timed out before response headers arrived."""
+
+
+class BodyTimeoutError(TimeoutError):
+    """Reading the response body timed out."""
