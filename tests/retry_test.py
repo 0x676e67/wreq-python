@@ -125,3 +125,12 @@ async def test_connection_failure_retries_only_safe_methods():
             client, Method.POST, "https://example.test", max_attempts=2, max_delay=0
         )
     assert client.calls == 1
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("status", [429, 503])
+async def test_retry_after_above_budget_returns_open_response(status):
+    response = FakeResponse(status, {"Retry-After": "120"})
+    client = FakeClient([response])
+    assert await request_with_retries(client, Method.GET, "http://example.test", max_delay=30) is response
+    assert client.calls == 1 and not response.closed

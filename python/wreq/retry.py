@@ -89,6 +89,8 @@ async def request_with_retries(
             ):
                 return response
             delay = _retry_after(response)
+            if delay is not None and delay > max_delay:
+                return response
             await response.close()
             delay = min(
                 max_delay,
