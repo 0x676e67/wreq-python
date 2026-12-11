@@ -150,6 +150,8 @@ jobs:
             maturin_args: "--find-interpreter"
           - name: free-threaded
             maturin_args: "--interpreter 3.14t"
+          - name: free-threaded-3.15
+            maturin_args: "--interpreter 3.15t"
         platform:
           - runner: ubuntu-latest
             target: x86_64
@@ -222,6 +224,9 @@ jobs:
           - name: free-threaded
             python-version: "3.14t"
             cargo_args: "--no-default-features"
+          - name: free-threaded-3.15
+            python-version: "3.15t"
+            cargo_args: "--no-default-features"
         platform:
           - runner: ubuntu-latest
             target: x86_64-unknown-linux-musl
@@ -287,6 +292,9 @@ jobs:
           - name: free-threaded
             maturin_args: "--interpreter 3.14t"
             cargo_args: "--no-default-features"
+          - name: free-threaded-3.15
+            maturin_args: "--interpreter 3.15t"
+            cargo_args: "--no-default-features"
         platform:
           - target: x64
             allocator: mimalloc
@@ -342,6 +350,8 @@ jobs:
             maturin_args: "--find-interpreter"
           - name: free-threaded
             maturin_args: "--interpreter 3.14t"
+          - name: free-threaded-3.15
+            maturin_args: "--interpreter 3.15t"
         platform:
           - runner: macos-latest
             target: x86_64
