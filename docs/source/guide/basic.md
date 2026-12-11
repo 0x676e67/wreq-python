@@ -155,6 +155,11 @@ your configuration instead of putting them in source code.
 
 ## Timeouts and errors
 
+Timeouts raise `ConnectTimeoutError` while connecting,
+`ResponseTimeoutError` while waiting for headers, and `BodyTimeoutError`
+while reading the response body. All three inherit from `TimeoutError`, so a
+single handler can catch every phase.
+
 Timeout values use `datetime.timedelta`:
 
 | Option | Scope |

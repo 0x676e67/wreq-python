@@ -13,9 +13,16 @@ from .dns import *
 from .redirect import *
 from .proxy import *
 from .runtime import *
+from .lines import iter_lines
+from .retry import request_with_retries
 
 __all__ = (
-    header.__all__
+    [
+        "Method", "Version", "StatusCode", "SocketAddr", "Multipart", "Part",
+        "Message", "Streamer", "Response", "WebSocket", "Client", "delete", "get", "head",
+        "options", "patch", "post", "put", "request", "trace", "websocket",
+    ]
+    + header.__all__
     + cookie.__all__
     + emulation.__all__
     + exceptions.__all__
@@ -26,4 +33,6 @@ __all__ = (
     + redirect.__all__
     + proxy.__all__
     + runtime.__all__
+    + ["iter_lines"]
+    + ["request_with_retries"]
 )  # type: ignore
