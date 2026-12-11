@@ -159,18 +159,6 @@ jobs:
             apt_packages: ""
             custom_env: {}
           - runner: ubuntu-latest
-            target: x86
-            allocator: jemalloc
-            apt_packages: crossbuild-essential-i386
-            custom_env:
-              CC: i686-linux-gnu-gcc
-              CXX: i686-linux-gnu-g++
-              CFLAGS: -msse2
-              CXXFLAGS: -msse2
-              CFLAGS_i686_unknown_linux_gnu: -msse2
-              CXXFLAGS_i686_unknown_linux_gnu: -msse2
-              CARGO_TARGET_I686_UNKNOWN_LINUX_GNU_LINKER: i686-linux-gnu-g++
-          - runner: ubuntu-latest
             target: aarch64
             allocator: jemalloc
             apt_packages: crossbuild-essential-arm64
@@ -513,7 +501,7 @@ jobs:
         if: ${{ startsWith(github.ref, 'refs/tags/') }}
         env:
           UV_PUBLISH_TOKEN: ${{ secrets.PYPI_API_TOKEN }}
-        run: uv publish wheels-*/*
+        run: uv publish --check-url https://pypi.org/simple/ wheels-*/*
       - name: Upload binaries to GitHub Release
         uses: softprops/action-gh-release@v3
         if: startsWith(github.ref, 'refs/tags/')

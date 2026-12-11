@@ -75,9 +75,10 @@ Due to the complexity of TLS encryption and the widespread adoption of HTTP/2, b
 
 ## Building
 
-1. Platforms
+1. Platforms with prebuilt wheels
 
-- Linux(**glibc**/**musl**): `x86_64`, `aarch64`, `armv7`, `i686`
+- Linux (glibc): `x86_64`, `aarch64`, `armv7`
+- Linux (musl): `x86_64`, `aarch64`, `armv7`, `i686`
 - macOS: `x86_64`,`aarch64`
 - Windows: `x86_64`,`i686`,`aarch64`
 - Android: `aarch64`, `x86_64`
