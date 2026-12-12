@@ -1,4 +1,5 @@
 import asyncio
+from decimal import Decimal
 
 import pytest
 import wreq
@@ -209,8 +210,7 @@ async def test_send_sync_bytes_stream():
         assert json["data"] in open("README.md").read()
 
 
-@pytest.mark.asyncio
-async def test_large_ints_are_not_sent_as_floats():
+async def capture_requests(*sends):
     requests = asyncio.Queue()
 
     async def handle(reader, writer):
@@ -235,14 +235,47 @@ async def test_large_ints_are_not_sent_as_floats():
     server = await asyncio.start_server(handle, "127.0.0.1", 0)
     url = f"http://127.0.0.1:{server.sockets[0].getsockname()[1]}/"
     try:
-        await (await client.post(url, json={"a": 2**63, "b": -(2**63)})).close()
-        await (await client.get(url, query={"a": 2**64 - 1})).close()
-        sent = [await asyncio.wait_for(requests.get(), 5) for _ in range(2)]
+        for send in sends:
+            await (await send(url)).close()
+        return [await asyncio.wait_for(requests.get(), 5) for _ in sends]
     finally:
         server.close()
         await server.wait_closed()
 
+
+@pytest.mark.asyncio
+async def test_large_ints_are_not_sent_as_floats():
+    sent = await capture_requests(
+        lambda url: client.post(url, json={"a": 2**63, "b": -(2**63)}),
+        lambda url: client.get(url, query={"a": 2**64 - 1}),
+    )
     assert sent == [
         b'/ {"a":9223372036854775808,"b":-9223372036854775808}',
         b"/?a=18446744073709551615 ",
+    ]
+
+
+@pytest.mark.asyncio
+async def test_json_and_query_value_types():
+    body = {
+        "b": True,
+        "i": 1,
+        "f": 1.5,
+        "s": "x",
+        "n": None,
+        "l": [1, "a"],
+        "t": (False,),
+        "o": {"k": {}},
+        "r": range(2),
+        "d": Decimal("2.5"),
+    }
+    sent = await capture_requests(
+        lambda url: client.post(url, json=body),
+        lambda url: client.get(
+            url, query={"b": False, "i": 2, "f": 0.5, "s": "y", "d": Decimal("0.25")}
+        ),
+    )
+    assert sent == [
+        b'/ {"b":true,"i":1,"f":1.5,"s":"x","n":null,"l":[1,"a"],"t":[false],"o":{"k":{}},"r":[0,1],"d":2.5}',
+        b"/?b=false&i=2&f=0.5&s=y&d=0.25 ",
     ]
