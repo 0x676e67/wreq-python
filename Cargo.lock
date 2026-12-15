@@ -417,18 +417,18 @@ checksum = "7cd812cc2bc1d69d4764bd80df88b4317eaef9e773c75226407d9bc0876b211c"
 
 [[package]]
 name = "derive-deftly"
-version = "1.14.0"
+version = "1.17.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "724949bdda5310709ca2f97bf69c2b01e3362f44fef1fb47913445db4c1debb5"
+checksum = "f5aff1f0186c59926b5e4200b54134f866e60357cc81a4d75b2123076ce1cbaf"
 dependencies = [
  "derive-deftly-macros",
 ]
 
 [[package]]
 name = "derive-deftly-macros"
-version = "1.14.0"
+version = "1.17.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "17933e749f2502cfcd1c27519292fbbea22e8fc64ce680e863f855e8cd8cce23"
+checksum = "8a55ae0ea66831b3b723247bb90ec652458772f4fbe79dd329dd58678f41d78e"
 dependencies = [
  "indexmap",
  "itertools",
