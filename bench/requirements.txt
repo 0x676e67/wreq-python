@@ -1,7 +1,7 @@
 # Fixed comparison versions; wreq is built from the checkout separately.
 maturin==1.14.1
 pytest==9.1.1
-ry==0.0.101
+ry==0.0.117
 pyreqwest==0.14.0
 httpx[http2]==0.28.1
 aiohttp==3.14.4
