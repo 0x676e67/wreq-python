@@ -77,6 +77,19 @@ async def test_getters():
     async with resp:
         assert resp.url == url
         assert resp.status.is_success()
+        assert not resp.status.is_error()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("code", [404, 500])
+async def test_error_status(code):
+    async with local_server() as (url, connections), wreq.Client(proxies=[]) as client:
+        task = asyncio.create_task(client.get(url))
+        _, writer = await asyncio.wait_for(connections.get(), 5)
+        writer.write(f"HTTP/1.1 {code} Error\r\nContent-Length: 0\r\n\r\n".encode())
+        await writer.drain()
+        async with await task as resp:
+            assert resp.status.is_error()
         assert resp.version == Version.HTTP_11
 
 

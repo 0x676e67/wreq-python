@@ -71,6 +71,11 @@ impl StatusCode {
         self.0.is_server_error()
     }
 
+    /// Check if status is within 400-599.
+    pub fn is_error(&self) -> bool {
+        self.0.is_client_error() || self.0.is_server_error()
+    }
+
     /// Rich comparison with integers.
     fn __richcmp__(&self, other: &Bound<PyAny>, op: CompareOp) -> PyResult<bool> {
         // Try to extract an integer from other

@@ -525,6 +525,18 @@ fn exceptions_module(py: Python, m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add(intern!(py, "DecodingError"), py.get_type::<DecodingError>())?;
     m.add(intern!(py, "RedirectError"), py.get_type::<RedirectError>())?;
     m.add(intern!(py, "TimeoutError"), py.get_type::<TimeoutError>())?;
+    m.add(
+        intern!(py, "ConnectTimeoutError"),
+        py.get_type::<ConnectTimeoutError>(),
+    )?;
+    m.add(
+        intern!(py, "ResponseTimeoutError"),
+        py.get_type::<ResponseTimeoutError>(),
+    )?;
+    m.add(
+        intern!(py, "BodyTimeoutError"),
+        py.get_type::<BodyTimeoutError>(),
+    )?;
     m.add(intern!(py, "StatusError"), py.get_type::<StatusError>())?;
     m.add(intern!(py, "RequestError"), py.get_type::<RequestError>())?;
     m.add(intern!(py, "UpgradeError"), py.get_type::<UpgradeError>())?;

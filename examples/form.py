@@ -3,10 +3,9 @@ import wreq
 
 
 async def main():
-    client = wreq.Client()
-
-    # use a list of tuples
-    async with client.post(
+    async with wreq.Client() as client:
+        # use a list of tuples
+        async with client.post(
         "https://httpbin.io/anything",
         form=[
             ("key1", "value1"),
@@ -15,11 +14,11 @@ async def main():
             ("flag", True),
             ("float", 45.67),
         ],
-    ) as resp:
-        print(await resp.text())
+        ) as resp:
+            print(await resp.text())
 
     # OR use a dictionary
-    async with client.post(
+        async with client.post(
         "https://httpbin.io/anything",
         form={
             "keyA": "valueA",
@@ -28,8 +27,8 @@ async def main():
             "flag": False,
             "float": 12.34,
         },
-    ) as resp:
-        print(await resp.text())
+        ) as resp:
+            print(await resp.text())
 
 
 if __name__ == "__main__":
