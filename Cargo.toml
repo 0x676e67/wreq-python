@@ -72,7 +72,7 @@ cookie = "0.18.2"
 mimalloc = { version = "0.1.43", default-features = false, features = [
     "local_dynamic_tls",
 ], optional = true }
-tikv-jemallocator = { version = "0.7.0", default-features = false, features = [
+tikv-jemallocator = { version = "0.8.0", default-features = false, features = [
     "disable_initial_exec_tls",
 ], optional = true }
 
