@@ -71,21 +71,6 @@ One line of code. Instant data access
 ---
 
 
-## [EzCaptcha](https://www.ez-captcha.com/?r=github-wreq)
-
-[![EzCaptcha](https://raw.githubusercontent.com/0x676e67/wreq-python/main/.github/assets/ezcaptcha-wordmark.svg){ width="149" height="47" }](https://www.ez-captcha.com){ target="_blank" }
-
-Captcha solving can be slow and unreliable, but EzCaptcha delivers fast, reliable solving through a simple API — supporting a wide range of captcha types with no complex integration required.  
-
-**ReCaptcha** • **FunCaptcha** • **CloudFlare** • **Akamai** • **AkamaiSbsd** • **HCaptcha**  
-
-Designed for developers, it offers high accuracy, low price, low latency, and easy integration, helping you automate verification while keeping traffic secure and user flows smooth.
-
-**[Dashboard](https://www.ez-captcha.com/?r=github-wreq)** | **[Docs](https://ezcaptcha.atlassian.net/wiki/spaces/IS/pages/7045121/EzCaptcha+API+Docs+English)** | **[Telegram](https://t.me/+NrVmPhlb9ZFkZGY5)**
-
----
-
-
 ## [Hyper Solutions](https://hypersolutions.co?utm_source=github&utm_medium=readme&utm_campaign=wreq)
 
 [![Hyper Solutions](https://raw.githubusercontent.com/0x676e67/wreq-python/main/.github/assets/hypersolutions.svg){ width="149" height="47" }](https://hypersolutions.co/?utm_source=github&utm_medium=readme&utm_campaign=wreq){ target="_blank" }
