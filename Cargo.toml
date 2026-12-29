@@ -69,7 +69,7 @@ wreq = { version = "0.16.1", default-features = false, features = [
 wreq-util = { version = "0.2.0", features = ["emulation-compression", "emulation-chromium-pki"] }
 hickory-resolver = "0.26.3"
 cookie = "0.18.2"
-mimalloc = { version = "0.1.43", default-features = false, features = [
+mimalloc = { version = "3.7.3", default-features = false, features = [
     "local_dynamic_tls",
 ], optional = true }
 tikv-jemallocator = { version = "0.7.0", default-features = false, features = [
